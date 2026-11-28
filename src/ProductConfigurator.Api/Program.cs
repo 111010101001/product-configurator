@@ -51,7 +51,6 @@ builder.Services.ConfigureHttpJsonOptions(o =>
 {
     o.SerializerOptions.Converters.Add(new JsonStringEnumConverter(allowIntegerValues: false));
     o.SerializerOptions.NumberHandling = JsonNumberHandling.Strict;
-
 });
 
 var serviceVersion = typeof(Program).Assembly

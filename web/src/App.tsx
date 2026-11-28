@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { api, type ProductSummary } from './api/client'
 
 type ProductSummary = { id: number; name: string; sku: string; basePrice: number }
 type Status = 'loading' | 'loaded' | 'error'
@@ -11,11 +12,10 @@ function App() {
     const controller = new AbortController()
     void (async () => {
       try{
-          const response = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/products`, { signal: controller.signal });
+          const { data, response } = await api.GET('/api/products', { signal: controller.signal })
+
+          if (!data) throw new Error(`Response status: ${response.status}`)
           
-          if (!response.ok) {
-            throw new Error(`Response status: ${response.status}`);
-          }
           setProducts(await response.json())
           setStatus('loaded')
       }
