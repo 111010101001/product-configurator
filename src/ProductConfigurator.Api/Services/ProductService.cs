@@ -24,6 +24,22 @@ namespace ProductConfigurator.Api.Services
                 .ToListAsync(ct);
         }
 
+        public async Task<PagedResponse<ProductSummaryResponse>> GetPageAsync(int page, int pageSize, CancellationToken ct)
+        {
+            IQueryable<Product> query = configuratorDbContext.Products;
+
+            var totalCount = await query.CountAsync(ct);
+            var items = await query
+                .OrderBy(x => x.Name)
+                .ThenBy(x => x.Id)
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .Select(x => new ProductSummaryResponse(x.Id, x.Name, x.Sku, x.BasePrice))
+                .ToListAsync(ct);
+
+            return new PagedResponse<ProductSummaryResponse>(items, page, pageSize, totalCount);
+        }
+
         public async Task<ProductDetailsResponse?> GetByIdAsync(int id, CancellationToken ct) 
         {
             var product = await configuratorDbContext.Products

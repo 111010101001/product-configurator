@@ -1,11 +1,13 @@
 using System.Diagnostics;
 using System.Reflection;
 using System.Text.Json.Serialization;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Microsoft.Extensions.Options;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -29,7 +31,19 @@ builder.Services.AddControllers(o =>
         o.JsonSerializerOptions.NumberHandling = JsonNumberHandling.Strict;
     });
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
-builder.Services.AddApiVersioning().AddApiExplorer().AddMvc().AddOpenApi();
+builder.Services.AddApiVersioning(o =>
+{
+    o.DefaultApiVersion = new ApiVersion(1, 0);
+    #pragma warning disable AV0016
+    o.AssumeDefaultVersionWhenUnspecified = true;
+    o.ReportApiVersions = true;
+    o.Policies.Deprecate(1.0).Effective(2026, 12, 10).Link("Docs/api.md");
+    o.Policies.Sunset(1.0).Effective(2027, 6, 30).Link("Docs/api.md");
+}).AddApiExplorer(o => 
+{
+    o.GroupNameFormat = "'v'VVV";
+    o.SubstituteApiVersionInUrl = true;
+}).AddMvc().AddOpenApi();
 
 builder.Services.AddDbContext<ConfiguratorDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("Default")));
@@ -122,9 +136,16 @@ app.UseStatusCodePages();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().WithDocumentPerVersion();
     //app.MapScalarApiReference();
-    app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"));
+    app.UseSwaggerUI(o =>
+    {
+        foreach (var d in app.DescribeApiVersions())
+        {
+            var label = d.IsDeprecated ? $"{d.GroupName} (deprecated)" : d.GroupName;
+            o.SwaggerEndpoint($"/openapi/{d.GroupName}.json", label);
+        }
+    });
     using var scope = app.Services.CreateScope();
     var db = scope.ServiceProvider.GetRequiredService<ConfiguratorDbContext>();
     await SeedData.SeedAsync(db);

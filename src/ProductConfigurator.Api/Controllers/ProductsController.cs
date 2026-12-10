@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Mvc;
 using ProductConfigurator.Api.Dtos;
 using ProductConfigurator.Api.Services;
 
@@ -7,10 +8,13 @@ namespace ProductConfigurator.Api.Controllers
     [Produces("application/json")]
     [ApiController]
     [Route("api/products")]
+    [ApiVersion("1.0", Deprecated = true)]
+    [ApiVersion("2.0")]
     [Route("api/v{version:apiVersion}/products")]
     public class ProductsController(ProductService products) : ControllerBase
     {
         [HttpGet]
+        [HttpGet, MapToApiVersion("1.0")]
         public async Task<IReadOnlyList<ProductSummaryResponse>> GetAll(CancellationToken ct) 
         {
             return await products.GetAllAsync(ct);
