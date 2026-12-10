@@ -1,4 +1,5 @@
-﻿using Asp.Versioning;
+﻿using System.ComponentModel.DataAnnotations;
+using Asp.Versioning;
 using Microsoft.AspNetCore.Mvc;
 using ProductConfigurator.Api.Dtos;
 using ProductConfigurator.Api.Services;
@@ -15,15 +16,23 @@ namespace ProductConfigurator.Api.Controllers
     {
         [HttpGet]
         [HttpGet, MapToApiVersion("1.0")]
-        public async Task<IReadOnlyList<ProductSummaryResponse>> GetAll(CancellationToken ct) 
+        public async Task<IReadOnlyList<ProductSummaryResponse>> GetAll(CancellationToken ct)
         {
             return await products.GetAllAsync(ct);
         }
 
+        [HttpGet]
+        [HttpGet, MapToApiVersion("2.0")]
+        public async Task<PagedResponse<ProductSummaryResponse>> GetPage(
+            [FromQuery, Range(1, 10_000)] int page = 1,
+            [FromQuery, Range(1, 100)] int pageSize = 20,
+            CancellationToken ct = default)
+            => await products.GetPageAsync(page, pageSize, ct);
+
         [ProducesResponseType<ProductDetailsResponse>(StatusCodes.Status200OK)]
         [ProducesResponseType<ProblemDetails>(StatusCodes.Status404NotFound)]
         [HttpGet("{productId:int}")]
-        public async Task<ActionResult<ProductDetailsResponse>> GetById(int productId, CancellationToken ct) 
+        public async Task<ActionResult<ProductDetailsResponse>> GetById(int productId, CancellationToken ct)
         {
             var product = await products.GetByIdAsync(productId, ct);
             if (product is null)

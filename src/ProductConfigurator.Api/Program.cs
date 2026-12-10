@@ -7,7 +7,6 @@ using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Metadata;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Diagnostics.HealthChecks;
-using Microsoft.Extensions.Options;
 using OpenTelemetry;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
@@ -36,9 +35,11 @@ builder.Services.AddApiVersioning(o =>
     o.DefaultApiVersion = new ApiVersion(1, 0);
     #pragma warning disable AV0016
     o.AssumeDefaultVersionWhenUnspecified = true;
+    #pragma warning restore AV0016
     o.ReportApiVersions = true;
-    o.Policies.Deprecate(1.0).Effective(2026, 12, 10).Link("Docs/api.md");
-    o.Policies.Sunset(1.0).Effective(2027, 6, 30).Link("Docs/api.md");
+    o.Policies.Deprecate(1.0).Effective(2026, 12, 10).Link("https://github.com/111010101001/product-configurator/blob/main/src/ProductConfigurator.Api/Docs/api.md");
+    o.Policies.Sunset(1.0).Effective(2027, 6, 30).Link("https://github.com/111010101001/product-configurator/blob/main/src/ProductConfigurator.Api/Docs/api.md");
+    o.ApiVersionReader = new UrlSegmentApiVersionReader();
 }).AddApiExplorer(o => 
 {
     o.GroupNameFormat = "'v'VVV";

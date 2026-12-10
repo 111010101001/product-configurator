@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Http.HttpResults;
+﻿using Asp.Versioning;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Options;
 using ProductConfigurator.Api.Domain;
@@ -11,6 +12,10 @@ namespace ProductConfigurator.Api.Controllers
     [Produces("application/json")]
     [ApiController]
     [Route("api")]
+    [ApiVersion("1.0", Deprecated = true)]
+    [ApiVersion("2.0")]
+    [Route("api/v{version:apiVersion}")]
+
     public class ConfigurationsController(ConfigurationService configurations, IOptions<ConfiguratorOptions> options) : ControllerBase
     {
         [ProducesResponseType<ValidationResultResponse>(StatusCodes.Status200OK)]
