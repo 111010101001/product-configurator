@@ -7,6 +7,7 @@ namespace ProductConfigurator.Api.Controllers
     [Produces("application/json")]
     [ApiController]
     [Route("api/products")]
+    [Route("api/v{version:apiVersion}/products")]
     public class ProductsController(ProductService products) : ControllerBase
     {
         [HttpGet]
