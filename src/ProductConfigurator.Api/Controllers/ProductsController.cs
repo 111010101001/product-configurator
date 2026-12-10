@@ -14,15 +14,14 @@ namespace ProductConfigurator.Api.Controllers
     [Route("api/v{version:apiVersion}/products")]
     public class ProductsController(ProductService products) : ControllerBase
     {
-        [HttpGet]
         [HttpGet, MapToApiVersion("1.0")]
         public async Task<IReadOnlyList<ProductSummaryResponse>> GetAll(CancellationToken ct)
         {
             return await products.GetAllAsync(ct);
         }
 
-        [HttpGet]
         [HttpGet, MapToApiVersion("2.0")]
+        [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
         public async Task<PagedResponse<ProductSummaryResponse>> GetPage(
             [FromQuery, Range(1, 10_000)] int page = 1,
             [FromQuery, Range(1, 100)] int pageSize = 20,
