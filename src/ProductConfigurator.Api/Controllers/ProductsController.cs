@@ -21,6 +21,7 @@ namespace ProductConfigurator.Api.Controllers
         }
 
         [HttpGet, MapToApiVersion("2.0")]
+        [ProducesResponseType<PagedResponse<ProductSummaryResponse>>(StatusCodes.Status200OK)]
         [ProducesResponseType<ValidationProblemDetails>(StatusCodes.Status400BadRequest)]
         public async Task<PagedResponse<ProductSummaryResponse>> GetPage(
             [FromQuery, Range(1, 10_000)] int page = 1,

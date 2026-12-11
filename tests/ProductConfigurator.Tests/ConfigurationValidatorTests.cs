@@ -10,7 +10,9 @@ using ProductConfigurator.Api.Services;
 
 namespace ProductConfigurator.Tests
 {
-    public class ConfigurationValidatorTests(ApiFactory factory) : IClassFixture<ApiFactory>
+    [CollectionDefinition("Api")]
+    [Collection("Api")]
+    public class ConfigurationValidatorTests(ApiFactory factory)
     {
         private static OptionResponse Option(int id, string name) => new(id, name, name, 0m);
 
