@@ -10,7 +10,6 @@ using ProductConfigurator.Api.Services;
 
 namespace ProductConfigurator.Tests
 {
-    [CollectionDefinition("Api")]
     [Collection("Api")]
     public class ConfigurationValidatorTests(ApiFactory factory)
     {

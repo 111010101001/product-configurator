@@ -8,7 +8,6 @@ using ProductConfigurator.Api.Dtos;
 
 namespace ProductConfigurator.Tests
 {
-    [CollectionDefinition("Api")]
     [Collection("Api")]
     public class VersioningTests(ApiFactory factory)
     {
