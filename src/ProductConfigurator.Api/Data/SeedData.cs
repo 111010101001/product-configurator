@@ -76,6 +76,11 @@ namespace ProductConfigurator.Api.Data
             };
             db.Products.Add(bike);
 
+            // Two simple products without options, so v2 has more than one page to show
+            db.Products.AddRange(
+                new Product { Name = "Kids Bike", Sku = "KB-2026", BasePrice = 3990m },
+                new Product { Name = "Mountain Bike", Sku = "MB-2026", BasePrice = 12990m });
+
             await db.SaveChangesAsync(ct);   // real ids exist from here on
 
             bike.CompatibilityRules.Add(new CompatibilityRule
