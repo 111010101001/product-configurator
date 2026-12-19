@@ -40,7 +40,7 @@ namespace ProductConfigurator.Tests.Contract
                         return;
                     }
                     break;
-                case "product 1 exist":
+                case "product 1 exists":
                     // The app seeds a fresh database at startup, so this only checks that the seed is there
                     if (!await db.Products.AnyAsync(p => p.Id == 1))
                     {
@@ -51,8 +51,9 @@ namespace ProductConfigurator.Tests.Contract
 
 
                 default:
-                    // A typo in a Given() fails loudly instead of being ignored
-                    await Fail(context, $"Unknown provider state: '{request?.State}'");
+                    // A typo in a Given() is a bad request; 4xx isn't retried, so it fails at once
+                    context.Response.StatusCode = StatusCodes.Status400BadRequest;
+                    await context.Response.WriteAsync($"Unknown provider state: '{request?.State}'");
                     return;
             }
 

@@ -66,21 +66,42 @@ public class ProductCatalogClientPactTests
     }
 
     [Fact]
-    public async Task Product_1_exist()
+    public async Task GetProduct_returns_the_product_with_its_options()
     {
         pact.UponReceiving("a request for product 1")
-            .Given("product 1 exist")
+            .Given("product 1 exists")
             .WithRequest(HttpMethod.Get, "/api/v1/products/1")
             .WillRespond()
-            .WithStatus(HttpStatusCode.NotFound);
+            .WithStatus(HttpStatusCode.OK)
+            .WithJsonBody(new
+            {
+                id = Match.Integer(1),
+                name = Match.Type("City Bike"),
+                basePrice = Match.Number(8990.00m),
+                optionGroups = Match.MinType(new
+                {
+                    name = Match.Type("Frame size"),
+                    options = Match.MinType(new
+                    {
+                        id = Match.Integer(1),
+                        code = Match.Type("M"),
+                        priceDelta = Match.Number(200.00m)
+                    }, 1)
+                }, 1)
+            });
 
         await pact.VerifyAsync(async ctx =>
         {
             var client = new ProductCatalogClient(new HttpClient { BaseAddress = ctx.MockServerUri });
 
-            var product = await client.GetProductAsync(999);
+            var product = await client.GetProductAsync(1);
 
-            Assert.Null(product);
+            Assert.NotNull(product);
+            Assert.Equal("City Bike", product.Name);
+            var group = Assert.Single(product.OptionGroups);
+            var option = Assert.Single(group.Options);
+            Assert.Equal("M", option.Code);
+            Assert.Equal(200.00m, option.PriceDelta);
         });
     }
 }
