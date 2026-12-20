@@ -1,6 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/ProductConfigurator.Api/ProductConfigurator.Api.csproj" />
+    <Project Path="src/ProductConfigurator.Gateway/ProductConfigurator.Gateway.csproj" />
     <Project Path="src/QuoteService.Client/QuoteService.Client.csproj" />
   </Folder>
   <Folder Name="/tests/">
